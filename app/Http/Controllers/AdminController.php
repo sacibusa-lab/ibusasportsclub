@@ -6,10 +6,12 @@ use App\Models\Team;
 use App\Models\Group;
 use App\Models\MatchModel;
 use App\Models\MatchEvent;
+use App\Models\Competition;
 use App\Services\TournamentService;
 use App\Services\ImageService;
 use App\Models\MatchCommentary;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -108,7 +110,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'home_team_id' => 'required|exists:teams,id',
-            'away_team_id' => 'required|exists:teams,id',
+            'away_team_id' => 'required|different:home_team_id|exists:teams,id',
             'competition_id' => 'required|exists:competitions,id',
             'match_date' => 'required|date',
             'venue' => 'nullable|string',
@@ -119,6 +121,8 @@ class AdminController extends Controller
             'stage' => 'required|in:group,semifinal,final,novelty',
             'lineups_json' => 'nullable|json',
         ]);
+
+        $this->validateFixtureTeams($request);
 
     $homeTeam = Team::find($request->home_team_id);
 
@@ -258,7 +262,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'home_team_id' => 'required|exists:teams,id',
-            'away_team_id' => 'required|exists:teams,id',
+            'away_team_id' => 'required|different:home_team_id|exists:teams,id',
             'competition_id' => 'required|exists:competitions,id',
             'match_date' => 'required|date',
             'venue' => 'nullable|string',
@@ -301,6 +305,8 @@ class AdminController extends Controller
             'highlights_video' => 'nullable|file|mimetypes:video/mp4,video/mpeg,video/quicktime|max:51200', // 50MB max
             'highlights_thumbnail' => 'nullable|image|max:5120', // 5MB max
         ]);
+
+        $this->validateFixtureTeams($request);
 
         $match = MatchModel::findOrFail($id);
         
@@ -409,6 +415,40 @@ class AdminController extends Controller
         }
 
         return back()->with('success', 'Fixture updated successfully.');
+    }
+
+    private function validateFixtureTeams(Request $request): void
+    {
+        $competition = Competition::findOrFail($request->integer('competition_id'));
+        $teams = Team::with('group')->whereIn('id', [
+            $request->integer('home_team_id'),
+            $request->integer('away_team_id'),
+        ])->get()->keyBy('id');
+        $errors = [];
+
+        foreach (['home_team_id', 'away_team_id'] as $field) {
+            $team = $teams->get($request->integer($field));
+            $groupCompetitionId = $team->group?->competition_id;
+            $teamCompetitionId = $groupCompetitionId;
+
+            if ($teamCompetitionId === null && $competition->slug === 'main-competition') {
+                $teamCompetitionId = $competition->id;
+            }
+
+            if ((int) $teamCompetitionId !== (int) $competition->id) {
+                $errors[$field][] = 'The selected team does not belong to this competition.';
+            }
+        }
+
+        if ($request->input('stage') === 'group'
+            && $teams->get($request->integer('home_team_id'))->group_id
+                !== $teams->get($request->integer('away_team_id'))->group_id) {
+            $errors['away_team_id'][] = 'Group-stage teams must belong to the same group.';
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     public function destroyFixture($id)
