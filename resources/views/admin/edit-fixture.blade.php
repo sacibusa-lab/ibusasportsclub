@@ -784,7 +784,7 @@
                 <tbody id="eventsTimelineBody" class="divide-y divide-zinc-50">
                         @forelse($match->matchEvents as $event)
                         <tr class="text-[11px] font-bold text-primary dark:text-white">
-                            <td class="px-6 py-3">{{ $event->minute }}'</td>
+                            <td class="px-6 py-3">{{ $event->minute !== null ? $event->minute . "'" : '—' }}</td>
                             <td class="px-6 py-3">
                                 <span class="uppercase tracking-tighter">{{ str_replace('_', ' ', $event->event_type) }}</span>
                             </td>

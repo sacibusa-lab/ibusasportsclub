@@ -207,7 +207,7 @@
                     @if(in_array($event->event_type, ['goal', 'yellow_card', 'red_card', 'penalty', 'penalty_goal', 'penalty_missed']))
                         <div class="flex flex-col items-end">
                             <span class="font-bold text-primary text-xs md:text-sm leading-tight">{{ $event->player_name }}</span>
-                            @if($event->assistant)
+                            @if($event->assistant && $event->minute !== null)
                             <span class="text-[8px] md:text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{{ $event->assistant->name }} (Assist)</span>
                             @endif
                             @if($event->event_type === 'penalty' || $event->event_type === 'penalty_goal')
@@ -257,7 +257,7 @@
                     @else
                         <div class="flex flex-col items-end">
                             <span class="font-bold text-primary text-xs md:text-sm leading-tight">{{ $event->player_name }}</span>
-                            @if($event->assistant)
+                            @if($event->assistant && $event->minute !== null)
                             <span class="text-[8px] md:text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{{ $event->assistant->name }} (Assist)</span>
                             @endif
                         </div>
@@ -267,7 +267,7 @@
 
             <!-- Minute (Center) -->
             <div class="w-8 md:w-10 flex justify-center">
-                <span class="text-[10px] md:text-xs font-black text-zinc-300 group-hover:text-primary transition">{{ $event->minute }}'</span>
+                <span class="text-[10px] md:text-xs font-black text-zinc-300 group-hover:text-primary transition">{{ $event->minute !== null ? $event->minute . "'" : '' }}</span>
             </div>
 
             <!-- Away Team Events (Right) -->
@@ -290,7 +290,7 @@
                             </div>
                             <div class="flex flex-col items-start">
                                 <span class="font-bold text-primary text-xs md:text-sm leading-tight">{{ $event->player_name }}</span>
-                                @if($event->assistant)
+                                @if($event->assistant && $event->minute !== null)
                                 <span class="text-[8px] md:text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{{ $event->assistant->name }} (Assist)</span>
                                 @endif
                                 @if($event->event_type === 'penalty' || $event->event_type === 'penalty_goal')
@@ -327,7 +327,7 @@
                     @else
                         <div class="flex flex-col items-start">
                             <span class="font-bold text-primary text-xs md:text-sm leading-tight">{{ $event->player_name }}</span>
-                            @if($event->assistant)
+                            @if($event->assistant && $event->minute !== null)
                             <span class="text-[8px] md:text-[10px] text-zinc-400 font-bold uppercase tracking-wide">{{ $event->assistant->name }} (Assist)</span>
                             @endif
                         </div>
@@ -460,14 +460,14 @@
                                             <div class="flex flex-col gap-0.5 items-end">
                                                 @foreach($playerEvents->where('event_type', 'yellow_card') as $card)
                                                     <div class="flex items-center gap-1">
-                                                        <span class="text-[7px] md:text-[8px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{{ $card->minute }}'</span>
+                                                        <span class="text-[7px] md:text-[8px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{{ $card->minute !== null ? $card->minute . "'" : '' }}</span>
                                                         <div class="w-2 h-3 md:w-2.5 md:h-3.5 bg-yellow-400 rounded-sm shadow-md border border-white/50"></div>
                                                     </div>
                                                 @endforeach
 
                                                 @foreach($playerEvents->where('event_type', 'red_card') as $card)
                                                     <div class="flex items-center gap-1">
-                                                        <span class="text-[7px] md:text-[8px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{{ $card->minute }}'</span>
+                                                        <span class="text-[7px] md:text-[8px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{{ $card->minute !== null ? $card->minute . "'" : '' }}</span>
                                                         <div class="w-2 h-3 md:w-2.5 md:h-3.5 bg-red-600 rounded-sm shadow-md border border-white/50"></div>
                                                     </div>
                                                 @endforeach
@@ -617,15 +617,15 @@
                                     <div class="flex items-center gap-1.5 h-4">
                                         @foreach($eventsByPlayer->get($player->id, []) as $event)
                                             @if($event->event_type == 'goal' || $event->event_type == 'penalty')
-                                                <span class="text-[10px]" title="Goal {{ $event->minute }}'">⚽</span>
+                                                <span class="text-[10px]" title="Goal{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">⚽</span>
                                             @elseif($event->event_type == 'yellow_card')
-                                                <div class="w-1.5 h-2.5 bg-yellow-400 rounded-sm" title="Yellow Card {{ $event->minute }}'"></div>
+                                                <div class="w-1.5 h-2.5 bg-yellow-400 rounded-sm" title="Yellow Card{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}"></div>
                                             @elseif($event->event_type == 'red_card')
-                                                <div class="w-1.5 h-2.5 bg-red-600 rounded-sm" title="Red Card {{ $event->minute }}'"></div>
+                                                <div class="w-1.5 h-2.5 bg-red-600 rounded-sm" title="Red Card{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}"></div>
                                             @elseif($event->event_type == 'sub_off')
-                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-rose-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="Off {{ $event->minute }}'">⬇</div>
+                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-rose-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="Off{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">⬇</div>
                                             @elseif($event->event_type == 'sub_on')
-                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-emerald-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="On {{ $event->minute }}'">➜</div>
+                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-emerald-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="On{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">➜</div>
                                             @endif
                                         @endforeach
                                     </div>
@@ -653,15 +653,15 @@
                                     <div class="flex items-center gap-1.5 h-4">
                                         @foreach($eventsByPlayer->get($player->id, []) as $event)
                                             @if($event->event_type == 'goal' || $event->event_type == 'penalty')
-                                                <span class="text-[10px]" title="Goal {{ $event->minute }}'">⚽</span>
+                                                <span class="text-[10px]" title="Goal{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">⚽</span>
                                             @elseif($event->event_type == 'yellow_card')
-                                                <div class="w-1.5 h-2.5 bg-yellow-400 rounded-sm" title="Yellow Card {{ $event->minute }}'"></div>
+                                                <div class="w-1.5 h-2.5 bg-yellow-400 rounded-sm" title="Yellow Card{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}"></div>
                                             @elseif($event->event_type == 'red_card')
-                                                <div class="w-1.5 h-2.5 bg-red-600 rounded-sm" title="Red Card {{ $event->minute }}'"></div>
+                                                <div class="w-1.5 h-2.5 bg-red-600 rounded-sm" title="Red Card{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}"></div>
                                             @elseif($event->event_type == 'sub_off')
-                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-rose-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="Off {{ $event->minute }}'">⬇</div>
+                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-rose-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="Off{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">⬇</div>
                                             @elseif($event->event_type == 'sub_on')
-                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-emerald-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="On {{ $event->minute }}'">➜</div>
+                                                <div class="flex items-center justify-center w-3 h-3 md:w-3.5 md:h-3.5 bg-emerald-500 rounded-full text-white text-[7px] md:text-[8px] font-black shadow-sm" title="On{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">➜</div>
                                             @endif
                                         @endforeach
                                     </div>
@@ -787,7 +787,7 @@
                                     <div class="flex items-center gap-1.5">
                                         @foreach($eventsByPlayer->get($player->id, []) as $event)
                                             @if($event->event_type == 'sub_on')
-                                                <span class="text-[10px] text-emerald-500 font-black" title="On {{ $event->minute }}'">⬆ {{ $event->minute }}'</span>
+                                                <span class="text-[10px] text-emerald-500 font-black" title="On{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">⬆ {{ $event->minute }}'</span>
                                             @elseif($event->event_type == 'goal')
                                                 <span class="text-[10px]">⚽</span>
                                             @endif
@@ -813,7 +813,7 @@
                                     <div class="flex items-center gap-1.5">
                                         @foreach($eventsByPlayer->get($player->id, []) as $event)
                                             @if($event->event_type == 'sub_on')
-                                                <span class="text-[10px] text-emerald-500 font-black" title="On {{ $event->minute }}'">⬆ {{ $event->minute }}'</span>
+                                                <span class="text-[10px] text-emerald-500 font-black" title="On{{ $event->minute !== null ? " " . $event->minute . "'" : '' }}">⬆ {{ $event->minute }}'</span>
                                             @elseif($event->event_type == 'goal')
                                                 <span class="text-[10px]">⚽</span>
                                             @endif
